@@ -1,16 +1,17 @@
 import os
-import re
 import sys
 from argparse import ArgumentParser, Namespace
 from enum import IntEnum
+from typing import Any
 
 import httpx
 from simple_rest_client.exceptions import AuthError
 
-from pyargus.client import Client, login, PublicClient
+from pyargus.client import Client, login
+
+from .utils import get_api_version_from_url, validate_server_url
 
 ENVPREFIX = "ARGUS"
-SERVER_URL_RE = re.compile(r"^(?P<url>.*/)(?P<api_version>v\d+)/?$")
 
 ENVVAR_MAP = {
     "username": f"{ENVPREFIX}_USERNAME",
@@ -34,10 +35,14 @@ class ServerError(Exception):
     pass
 
 
-def main() -> ShellExitCode:
+def main(args: list[str] | None = None) -> ShellExitCode:
     parser = create_argparser()
-    args = parser.parse_args()
-    return args.func(args)
+    namespace = parser.parse_args(args=args)
+    # server_url can be set via envvar
+    if not (args or namespace.server_url):
+        parser.print_usage()
+        return ShellExitCode.Error
+    return namespace.func(namespace)
 
 
 def create_argparser() -> ArgumentParser:
@@ -52,7 +57,6 @@ def create_argparser() -> ArgumentParser:
         dest="server_url",
         default=os.getenv(ENVVAR_MAP["server_url"], None),
         # For later: Unset when/if we have support for a config file
-        required=True,
         help=f'Connect to the Argus at the given url. If not given, will look for the environment variable {ENVVAR_MAP["server_url"]}',
     )
     parser.add_argument(
@@ -74,6 +78,7 @@ def create_argparser() -> ArgumentParser:
         help="Verify that the URL is correct by accessing it",
     )
     parser.set_defaults(func=handle_global_args)
+    PARSER_MAP["global"] = parser
 
     subparsers = parser.add_subparsers(
         dest="command",
@@ -97,6 +102,7 @@ def create_argparser() -> ArgumentParser:
         default=os.getenv(ENVVAR_MAP["password"], None),
         help=f'Password to get a token for. If not given, will look for the environment variable {ENVVAR_MAP["password"]}',
     )
+    PARSER_MAP["auth"] = auth_parser
 
     # heartbeat
     heartbeat_parser = subparsers.add_parser(
@@ -142,17 +148,23 @@ def create_argparser() -> ArgumentParser:
 
 
 def handle_global_args(args: Namespace) -> ShellExitCode:
+    if args.verbose and not args.command:
+        PARSER_MAP["global"].print_usage()
+        return ShellExitCode.NoError
     if args.verify_argus_server:
-        error = check_requisites(args.server_url, args.token)
-        return error if error else do_verify_argus_server(args.server_url, args.verbose)
-    return ShellExitCode.NoError
+        error = check_server_requisites(args.server_url)
+        if error:
+            return error
+        else:
+            # separate line for the sake of coverage
+            return do_verify_argus_server(args.server_url, args.verbose)
 
 
 def do_verify_argus_server(url: str, verbose: bool = False) -> ShellExitCode:
     try:
-        version, api_version = find_server_version(url)
+        server_version, api_version = find_server_version(url)
         if verbose:
-            print("Version:", version)
+            print("Server version:", server_version)
             print("API Version:", api_version)
         return ShellExitCode.NoError
     except ServerError as e:
@@ -168,6 +180,10 @@ def handle_auth(args) -> ShellExitCode:
     if error:
         return ShellExitCode.Error
 
+    return do_auth(args.server_url, args.username, args.password)
+
+
+def do_auth(server_url: str, username: str, password: str) -> ShellExitCode:
     tokenobj = login(args.server_url, args.username, args.password)
     if args.verbose:
         print("Token:", tokenobj.token)
@@ -188,7 +204,8 @@ def handle_heartbeat(args: Namespace) -> ShellExitCode:
     if args.send:
         return do_heartbeat_send(args.server_url, args.token)
 
-    return PARSER_MAP[args.command].print_help()
+    PARSER_MAP[args.command].print_help()
+    return ShellExitCode.NoError
 
 
 def do_heartbeat_supported(url: str, token: str, verbose: bool = False) -> ShellExitCode:
@@ -229,7 +246,8 @@ def handle_token(args: Namespace) -> ShellExitCode:
     if args.refresh:
         return do_token_refresh(args.server_url, args.token, args.verbose)
 
-    return PARSER_MAP[args.command].print_help()
+    PARSER_MAP[args.command].print_help()
+    return ShellExitCode.NoError
 
 
 def do_token_refresh(url: str, token: str, verbose: bool = False) -> ShellExitCode:
@@ -264,14 +282,14 @@ def check_requisites(url: str, token: str) -> ShellExitCode:
     if check_server_requisites(url) != ShellExitCode.NoError:
         errors = True
 
+    # not oneliner, for coverage
     if errors:
         return ShellExitCode.Error
     return ShellExitCode.NoError
 
 
 def check_server_requisites(url: str) -> ShellExitCode:
-    matchobj = SERVER_URL_RE.search(url or "")
-    if matchobj is None:
+    if not validate_server_url(url):
         print(
             f'Url "{url}" is of the wrong format, maybe missing version?',
             file=sys.stderr,
@@ -280,22 +298,19 @@ def check_server_requisites(url: str) -> ShellExitCode:
     return ShellExitCode.NoError
 
 
-def find_server_version(url) -> str:
+def find_server_version(url) -> tuple[Any, str]:
     """Fetch server version from the Argus metadata endpoint.
 
     This endpoint is not versioned.
 
     If not found, raises ServerError
     """
-    matchobj = SERVER_URL_RE.search(url)
-    if matchobj is None:
-        raise ServerError("Url is malformed, does not contain an API version")
-    metadata_url, api_version = matchobj.groups()
     try:
-        client = PublicClient(url)
+        client = Client(url)
         metadata = client.get_server_metadata()
     except Exception as e:
         raise ServerError from e
+    api_version = get_api_version_from_url(url)
     if api_version in metadata.available_api_versions:
         return metadata.server_version, api_version
 
