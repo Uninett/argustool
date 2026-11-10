@@ -292,16 +292,14 @@ def find_server_version(url) -> str:
         raise ServerError("Url is malformed, does not contain an API version")
     metadata_url, api_version = matchobj.groups()
     try:
-        response = httpx.get(metadata_url, follow_redirects=True)
+        client = PublicClient(url)
+        metadata = client.get_server_metadata()
     except Exception as e:
         raise ServerError from e
-    if response.status_code == 200:
-        data = response.json()
-        if api_version in data["jsonapi-schema"]:
-            return data.get("server-version"), api_version
-        else:
-            raise ServerError(f"Api version {api_version} not found")
-    raise ServerError(f"Nothing found at {url}")
+    if api_version in metadata.available_api_versions:
+        return metadata.server_version, api_version
+
+    raise ServerError(f"Api version {api_version} not found")
 
 
 if __name__ == "__main__":
