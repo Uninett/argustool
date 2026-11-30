@@ -51,8 +51,8 @@ To enable this pre-commit hook, run
 ::
     $ pre-commit install
 
-Merge requests
-==============
+Pull requests
+=============
 
 Small, please. Don't mix new functionality and refactors in the same
 request.
