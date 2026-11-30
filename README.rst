@@ -2,7 +2,7 @@
 Argus tool
 ==========
 
-.. image:: https://img.shields.io/github/actions/workflow/status/Uninett/argustool/tox.yml?branch=master
+.. image:: https://img.shields.io/github/actions/workflow/status/Uninett/argustool/tox.yml?branch=main
    :target: https://github.com/Uninett/argustool/actions
 
 .. image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
@@ -15,7 +15,7 @@ more easily write a glue service controlled via shell scripts.
 Usage examples
 ==============
 
-All commands exits with 0 on success, 1 on various errors, and 2 on
+All commands exit with 0 on success, 1 on various errors, and 2 on
 errors due to the Argus server or network trouble.
 
 Error messages are printed to stderr.
@@ -63,7 +63,7 @@ will also dump the expiration time, but is less useful in scripts.
 
 You can put the token in the environment variable ``ARGUS_TOKEN``.
 
-Username may be read from ``ARGUS_USERNAME``, and password mau be read
+Username may be read from ``ARGUS_USERNAME``, and password may be read
 from ``ARGUS_PASSWORD``.
 
 Send an explicit heartbeat
