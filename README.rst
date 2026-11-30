@@ -69,10 +69,16 @@ from ``ARGUS_PASSWORD``.
 Send an explicit heartbeat
 --------------------------
 
-When a source uses the API for anything, that will count as a heartbeat.
-However if a source rarely has anything to report, it may seem like the
-source is no longer functioning. Sending an explicit heartbeat fixes
-this:
+.. note::
+
+   Explicit heartbeat support (a new endpoint just for heartbeats) was
+   added in Argus 2.10.0, API version 2+. The support for triggering an
+   incident on a missing heartbeat was also added in Argus 2.10.0.
+
+When a source uses the API for anything, that will count as a
+heartbeat[#ih]_. However if a source rarely has anything to report, it
+may seem like the source is no longer functioning. Sending an explicit
+heartbeat fixes this:
 
 .. code-block:: console
 
@@ -95,3 +101,8 @@ Development
 ===========
 
 See CONTRIBUTING.rst in this repo.
+
+.. rubric:: Footnotes
+
+.. [#ih] Support for implicit heartbeats were added in Argus 2.9.0, API
+   version 2+.
