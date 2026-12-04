@@ -5,7 +5,7 @@ from enum import IntEnum
 from typing import Any
 
 from pyargus.client import Client, login
-from simple_rest_client.exceptions import AuthError
+from simple_rest_client.exceptions import AuthError, ClientConnectionError
 
 from .utils import get_api_version_from_url, validate_server_url
 
@@ -27,6 +27,7 @@ class ShellExitCode(IntEnum):
     NoError = 0  # None is also treated as NoError
     Error = 1
     NetworkError = 2
+    AuthError = 3
 
 
 class ServerError(Exception):
@@ -208,7 +209,7 @@ def do_heartbeat_supported(
         result = client.supports_heartbeat()
     except AuthError as e:
         print(f"Token: FAILED ({e})", file=sys.stderr)
-        return ShellExitCode.Error
+        return ShellExitCode.AuthError
     except Exception as e:
         print(f"Argus: FAILED ({e})", file=sys.stderr)
         return ShellExitCode.Error
@@ -302,9 +303,12 @@ def find_server_version(url) -> tuple[Any, str]:
 def _do_token(func, url: str, verbose=False, *args, **kwargs):
     try:
         tokenobj = func(url, verbose=verbose, *args, **kwargs)
-    except Exception as e:
+    except AuthError as e:
+        print(f"Login/refresh token FAILED at {url}", e.message, file=sys.stderr)
+        return ShellExitCode.AuthError
+    except ClientConnectionError as e:
         msg = f"({e})" if str(e) else ""
-        print(f"Could not log in at {url}", msg, file=sys.stderr)
+        print(f"Could not reach Argus at {url}", msg, file=sys.stderr)
         return ShellExitCode.NetworkError
     if verbose:
         print("Token:", tokenobj.token)

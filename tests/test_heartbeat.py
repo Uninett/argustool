@@ -2,8 +2,9 @@ import unittest
 from io import StringIO
 from unittest.mock import patch
 
+from simple_rest_client.exceptions import AuthError
+
 from argustool.__main__ import (
-    AuthError,
     ShellExitCode,
     create_argparser,
     do_heartbeat_send,
@@ -95,7 +96,7 @@ class TestDoHeartbeatSupported(ClientTestCase):
     ):
         self.client.supports_heartbeat.side_effect = AuthError("blbl", None)
         result = do_heartbeat_supported("", "")
-        self.assertEqual(result, ShellExitCode.Error)
+        self.assertEqual(result, ShellExitCode.AuthError)
         self.assertTrue(stderr.getvalue())
 
     @patch("sys.stderr", new_callable=StringIO)

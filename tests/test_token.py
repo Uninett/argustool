@@ -4,9 +4,9 @@ from io import StringIO
 from unittest.mock import patch
 
 from pyargus.models import ExpiringToken
+from simple_rest_client.exceptions import AuthError, ClientConnectionError
 
 from argustool.__main__ import (
-    AuthError,
     ShellExitCode,
     _do_token,
     create_argparser,
@@ -105,10 +105,28 @@ class TestDoTokenHelper(unittest.TestCase):
         self.assertIn("Never", stdout.getvalue().strip())
 
     @patch("sys.stderr", new_callable=StringIO)
-    def test_when_failing_it_should_return_error_and_print_something(self, stderr):
+    def test_when_failing_due_to_auth_trouble_it_should_return_error_and_print_something(self, stderr):
         def raise_autherror(*args):
             raise AuthError("ghgh", ":fgfgf")
 
         result = _do_token(raise_autherror, "blblurl")
+        self.assertEqual(result, ShellExitCode.AuthError)
+        self.assertTrue(stderr.getvalue())
+
+    @patch("sys.stderr", new_callable=StringIO)
+    def test_when_failing_for_network_reasons_it_should_return_error_and_print_something(self, stderr):
+        def raise_networkerror(*args):
+            raise ClientConnectionError("ghgh", ":fgfgf")
+
+        result = _do_token(raise_autherror, "blblurl")
         self.assertEqual(result, ShellExitCode.NetworkError)
+        self.assertTrue(stderr.getvalue())
+
+    @patch("sys.stderr", new_callable=StringIO)
+    def test_when_failing_for_unknown_reasons_it_should_return_error_and_print_something(self, stderr):
+        def raise_autherror(*args):
+            raise AuthError("ghgh", ":fgfgf")
+
+        result = _do_token(raise_autherror, "blblurl")
+        self.assertEqual(result, ShellExitCode.Error)
         self.assertTrue(stderr.getvalue())
