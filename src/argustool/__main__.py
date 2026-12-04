@@ -180,7 +180,7 @@ def handle_auth(args) -> ShellExitCode:
     if error:
         return ShellExitCode.Error
 
-    return do_auth(args.server_url, args.username, args.password)
+    return do_auth(args.server_url, args.username, args.password, args.verbose)
 
 
 def do_auth(url: str, username: str, password: str, verbose=False) -> ShellExitCode:
@@ -193,7 +193,7 @@ def handle_heartbeat(args: Namespace) -> ShellExitCode:
         return ShellExitCode.Error
 
     if args.is_supported:
-        return do_heartbeat_supported(args.server_url, args.token)
+        return do_heartbeat_supported(args.server_url, args.token, verbose)
 
     if args.send:
         return do_heartbeat_send(args.server_url, args.token)
