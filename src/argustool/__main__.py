@@ -183,11 +183,16 @@ def handle_auth(args) -> ShellExitCode:
     return do_auth(args.server_url, args.username, args.password)
 
 
-def do_auth(server_url: str, username: str, password: str) -> ShellExitCode:
-    tokenobj = login(args.server_url, args.username, args.password)
-    if args.verbose:
+def do_auth(url: str, username: str, password: str, verbose=False) -> ShellExitCode:
+    try:
+        tokenobj = login(url, username, password)
+    except Exception as e:
+        msg = f"({e})" if str(e) else ""
+        print(f"Could not log in at {url}", msg, file=sys.stderr)
+        return ShellExitCode.NetworkError
+    if verbose:
         print("Token:", tokenobj.token)
-        print("Expiry:", tokenobj.expiry.isoformat() or "Never")
+        print("Expiry:", tokenobj.expiry.isoformat() if tokenobj.expiry else "Never")
     else:
         print(tokenobj.token)
     return ShellExitCode.NoError
