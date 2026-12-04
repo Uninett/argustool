@@ -185,18 +185,6 @@ def handle_auth(args) -> ShellExitCode:
 
 def do_auth(url: str, username: str, password: str, verbose=False) -> ShellExitCode:
     return _do_token(login, url, username, password)
-#     try:
-#         #tokenobj = login(url, username, password)
-#     except Exception as e:
-#         msg = f"({e})" if str(e) else ""
-#         print(f"Could not log in at {url}", msg, file=sys.stderr)
-#         return ShellExitCode.NetworkError
-#     if verbose:
-#         print("Token:", tokenobj.token)
-#         print("Expiry:", tokenobj.expiry.isoformat() if tokenobj.expiry else "Never")
-#     else:
-#         print(tokenobj.token)
-#     return ShellExitCode.NoError
 
 
 def handle_heartbeat(args: Namespace) -> ShellExitCode:
@@ -259,19 +247,6 @@ def handle_token(args: Namespace) -> ShellExitCode:
 def do_token_refresh(url: str, token: str, verbose: bool = False) -> ShellExitCode:
     client = Client(url, token)
     return _do_token(client.refresh_token(), url, verbose=verbose)
-#     try:
-#         tokenobj = client.refresh_token()
-#     except AuthError as e:
-#         msg = f"({e})" if verbose else ""
-#         print("Token refresh FAILED", msg, file=sys.stderr)
-#         return ShellExitCode.Error
-# 
-#     if verbose:
-#         print("Token:", tokenobj.token)
-#         print("Expiry:", tokenobj.expiry.isoformat() if tokenobj.expiry else "Never")
-#     else:
-#         print(tokenobj.token)
-#     return ShellExitCode.NoError
 
 
 # helpers
