@@ -142,7 +142,7 @@ def create_argparser() -> ArgumentParser:
     #     action="store_true",
     #     help="Check if token is valid",
     # )
-    PARSER_MAP["token"] = heartbeat_parser
+    PARSER_MAP["token"] = token_parser
 
     return parser
 
