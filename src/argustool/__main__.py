@@ -88,7 +88,7 @@ def create_argparser() -> ArgumentParser:
     # auth
     auth_parser = subparsers.add_parser(
         "auth",
-        help="Send a auth",
+        help="Get token from username and password",
     )
     auth_parser.set_defaults(func=handle_auth)
 
