@@ -4,10 +4,8 @@ from argparse import ArgumentParser, Namespace
 from enum import IntEnum
 from typing import Any
 
-import httpx
-from simple_rest_client.exceptions import AuthError
-
 from pyargus.client import Client, login
+from simple_rest_client.exceptions import AuthError
 
 from .utils import get_api_version_from_url, validate_server_url
 
@@ -57,14 +55,14 @@ def create_argparser() -> ArgumentParser:
         dest="server_url",
         default=os.getenv(ENVVAR_MAP["server_url"], None),
         # For later: Unset when/if we have support for a config file
-        help=f'Connect to the Argus at the given url. If not given, will look for the environment variable {ENVVAR_MAP["server_url"]}',
+        help=f"Connect to the Argus at the given url. If not given, will look for the environment variable {ENVVAR_MAP['server_url']}",
     )
     parser.add_argument(
         "-t",
         "--token",
         # Cannot be required as we can verify argus without it
         default=os.getenv(ENVVAR_MAP["token"], None),
-        help=f'Use the given token to authenticate with the argus server. If not given, will look for the environment variable {ENVVAR_MAP["token"]}',
+        help=f"Use the given token to authenticate with the argus server. If not given, will look for the environment variable {ENVVAR_MAP['token']}",
     )
     parser.add_argument(
         "-v",
@@ -95,12 +93,12 @@ def create_argparser() -> ArgumentParser:
     auth_parser.add_argument(
         "username",
         default=os.getenv(ENVVAR_MAP["username"], None),
-        help=f'Username to get a token for. If not given, will look for the environment variable {ENVVAR_MAP["username"]}',
+        help=f"Username to get a token for. If not given, will look for the environment variable {ENVVAR_MAP['username']}",
     )
     auth_parser.add_argument(
         "password",
         default=os.getenv(ENVVAR_MAP["password"], None),
-        help=f'Password to get a token for. If not given, will look for the environment variable {ENVVAR_MAP["password"]}',
+        help=f"Password to get a token for. If not given, will look for the environment variable {ENVVAR_MAP['password']}",
     )
     PARSER_MAP["auth"] = auth_parser
 
@@ -193,7 +191,7 @@ def handle_heartbeat(args: Namespace) -> ShellExitCode:
         return ShellExitCode.Error
 
     if args.is_supported:
-        return do_heartbeat_supported(args.server_url, args.token, verbose)
+        return do_heartbeat_supported(args.server_url, args.token, args.verbose)
 
     if args.send:
         return do_heartbeat_send(args.server_url, args.token)
@@ -202,7 +200,9 @@ def handle_heartbeat(args: Namespace) -> ShellExitCode:
     return ShellExitCode.NoError
 
 
-def do_heartbeat_supported(url: str, token: str, verbose: bool = False) -> ShellExitCode:
+def do_heartbeat_supported(
+    url: str, token: str, verbose: bool = False
+) -> ShellExitCode:
     client = Client(url, token)
     try:
         result = client.supports_heartbeat()

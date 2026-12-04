@@ -21,7 +21,6 @@ from argustool.__main__ import (
 #    messages or verbose messages when nothing is printed if verbose is off.
 
 
-
 class Dummy:
     pass
 
@@ -32,6 +31,7 @@ class ClientTestCase(unittest.TestCase):
     self.client is the instance the code under test gets from Client(...).
     Tests configure its methods' return_value or side_effect.
     """
+
     def setUp(self):
         patcher = patch("argustool.__main__.Client", autospec=True, spec_set=True)
         self.client_class = patcher.start()
@@ -40,12 +40,12 @@ class ClientTestCase(unittest.TestCase):
 
 
 class TestMain(unittest.TestCase):
-    @patch('sys.stdout', new_callable=StringIO)
+    @patch("sys.stdout", new_callable=StringIO)
     def test_when_no_args_it_should_return_outor_and_print_info(self, stdout):
         self.assertEqual(main([]), ShellExitCode.Error)
         self.assertTrue(stdout.getvalue())
 
-    @patch('sys.stdout', new_callable=StringIO)
+    @patch("sys.stdout", new_callable=StringIO)
     def test_when_at_least_one_arg_handle_the_arg(self, stdout):
         # it needs to be one of our own arguments..
         self.assertEqual(main(["--verbose"]), ShellExitCode.NoError)
@@ -58,7 +58,10 @@ class TestHandleGlobalArgsVerifyArgusServer(unittest.TestCase):
 
     def test_it_should_return_error_on_failed_requisites(self):
         args = self.parser.parse_args(["--verify-argus-server"])
-        with patch('argustool.__main__.check_server_requisites', return_value=ShellExitCode.Error) as called:
+        with patch(
+            "argustool.__main__.check_server_requisites",
+            return_value=ShellExitCode.Error,
+        ) as called:
             result = handle_global_args(args)
             self.assertEqual(result, ShellExitCode.Error)
             called.assert_called_once()
@@ -70,30 +73,34 @@ class TestHandleGlobalArgsVerifyArgusServer(unittest.TestCase):
                 "--argus-api-url=blapp/v2",
             ],
         )
-        with patch('argustool.__main__.do_verify_argus_server') as called:
+        with patch("argustool.__main__.do_verify_argus_server") as called:
             handle_global_args(args)
             called.assert_called_once()
 
 
 class TestDoVerifyArgusServer(unittest.TestCase):
     # golden path
-    @patch('sys.stdout', new_callable=StringIO)
+    @patch("sys.stdout", new_callable=StringIO)
     def test_when_not_verbose_it_should_return_noerror_on_success(self, stdout):
-        with patch('argustool.__main__.find_server_version', return_value=(1,2)):
+        with patch("argustool.__main__.find_server_version", return_value=(1, 2)):
             result = do_verify_argus_server("blbl")
             self.assertEqual(result, ShellExitCode.NoError)
             self.assertFalse(stdout.getvalue())
 
-    @patch('sys.stdout', new_callable=StringIO)
-    def test_when_verbose_it_should_return_noerror_on_success_and_print_something(self, stdout):
-        with patch('argustool.__main__.find_server_version', return_value=(1,2)):
+    @patch("sys.stdout", new_callable=StringIO)
+    def test_when_verbose_it_should_return_noerror_on_success_and_print_something(
+        self, stdout
+    ):
+        with patch("argustool.__main__.find_server_version", return_value=(1, 2)):
             result = do_verify_argus_server("blbl", verbose=True)
             self.assertEqual(result, ShellExitCode.NoError)
             self.assertTrue(stdout.getvalue())
 
-    @patch('sys.stderr', new_callable=StringIO)
-    def test_when_failing_it_should_return_error_and_print_something_on_stderr(self, stderr):
-        with patch('argustool.__main__.find_server_version', side_effect=ServerError):
+    @patch("sys.stderr", new_callable=StringIO)
+    def test_when_failing_it_should_return_error_and_print_something_on_stderr(
+        self, stderr
+    ):
+        with patch("argustool.__main__.find_server_version", side_effect=ServerError):
             result = do_verify_argus_server("blbl")
             self.assertEqual(result, ShellExitCode.NetworkError)
             self.assertTrue(stderr.getvalue())
@@ -101,20 +108,20 @@ class TestDoVerifyArgusServer(unittest.TestCase):
 
 class TestCheckRequisites(unittest.TestCase):
     # golden path
-    @patch('sys.stderr', new_callable=StringIO)
+    @patch("sys.stderr", new_callable=StringIO)
     def test_when_all_args_it_should_return_no_error_and_print_nothing(self, stderr):
         result = check_requisites("a/v1", "blbl")
         self.assertEqual(result, ShellExitCode.NoError)
         self.assertFalse(stderr.getvalue())
 
-    @patch('sys.stderr', new_callable=StringIO)
+    @patch("sys.stderr", new_callable=StringIO)
     def test_when_no_token_it_should_return_error_and_print_info(self, stderr):
         # server url is not checked if token is not given
         result = check_requisites("", "")
         self.assertEqual(result, ShellExitCode.Error)
         self.assertTrue(stderr.getvalue())
 
-    @patch('sys.stderr', new_callable=StringIO)
+    @patch("sys.stderr", new_callable=StringIO)
     def test_when_no_server_url_should_return_error_and_print_info(self, stderr):
         # server url is only checked if there is a token
         result = check_requisites("", "blbl")
@@ -128,7 +135,7 @@ class TestCheckServerRequisites(unittest.TestCase):
             result = check_server_requisites(url)
             self.assertEqual(result, ShellExitCode.NoError)
 
-    @patch('sys.stderr', new_callable=StringIO)
+    @patch("sys.stderr", new_callable=StringIO)
     def test_when_malformed_error_it_should_return_error(self, stderr):
         for url in ("ba/v/", "ba/v", "ba", "", "/"):
             result = check_server_requisites(url)
@@ -151,7 +158,9 @@ class TestFindServerVersion(ClientTestCase):
         with self.assertRaises(ServerError):
             find_server_version("https://argus.example.org/api/v2/")
 
-    def test_when_server_does_not_support_requested_api_version_it_should_raise_exception(self):
+    def test_when_server_does_not_support_requested_api_version_it_should_raise_exception(
+        self,
+    ):
         metadata = Dummy()
         metadata.available_api_versions = ("v2", "v3")
         metadata.server_version = 4

@@ -27,14 +27,18 @@ class TestHandleToken(unittest.TestCase):
 
     def test_it_should_return_error_on_failed_requisites(self):
         args = self.parser.parse_args(
-            ["token",]
+            [
+                "token",
+            ]
         )
-        with patch('argustool.__main__.check_requisites', return_value=ShellExitCode.Error) as called:
+        with patch(
+            "argustool.__main__.check_requisites", return_value=ShellExitCode.Error
+        ) as called:
             result = handle_token(args)
             self.assertEqual(result, ShellExitCode.Error)
             called.assert_called_once()
 
-    @patch('sys.stdout', new_callable=StringIO)
+    @patch("sys.stdout", new_callable=StringIO)
     def test_given_no_args_it_should_return_noerror_and_print_something(self, stdout):
         args = self.parser.parse_args(
             [
@@ -56,14 +60,14 @@ class TestHandleToken(unittest.TestCase):
                 "--refresh",
             ],
         )
-        with patch('argustool.__main__.do_token_refresh') as called:
+        with patch("argustool.__main__.do_token_refresh") as called:
             handle_token(args)
             called.assert_called_once()
 
 
 class TestDoTokenRefresh(ClientTestCase):
     def test_it_should_delegate_to_do_token(self):
-        with patch('argustool.__main__._do_token') as mock:
+        with patch("argustool.__main__._do_token") as mock:
             do_token_refresh("", "")
             mock.assert_called_once()
 
@@ -74,27 +78,33 @@ class TestDoTokenHelper(unittest.TestCase):
         return obj
 
     # golden path
-    @patch('sys.stdout', new_callable=StringIO)
-    def test_when_not_verbose_it_should_return_noerror_on_success_and_print_token(self, stdout):
+    @patch("sys.stdout", new_callable=StringIO)
+    def test_when_not_verbose_it_should_return_noerror_on_success_and_print_token(
+        self, stdout
+    ):
         result = _do_token(self.return_obj, "blblurl", obj=expiring_token)
         self.assertEqual(result, ShellExitCode.NoError)
         self.assertEqual(expiring_token.token, stdout.getvalue().strip())
 
-    @patch('sys.stdout', new_callable=StringIO)
-    def test_when_verbose_it_should_return_noerror_on_success_and_print_more(self, stdout):
+    @patch("sys.stdout", new_callable=StringIO)
+    def test_when_verbose_it_should_return_noerror_on_success_and_print_more(
+        self, stdout
+    ):
         result = _do_token(self.return_obj, "blblurl", verbose=True, obj=expiring_token)
         self.assertEqual(result, ShellExitCode.NoError)
         self.assertIn(expiring_token.token, stdout.getvalue().strip())
         self.assertIn(test_datetime.isoformat(), stdout.getvalue().strip())
 
-    @patch('sys.stdout', new_callable=StringIO)
-    def test_when_verbose_and_no_expiry_it_should_return_noerror_on_success_and_print_never(self, stdout):
+    @patch("sys.stdout", new_callable=StringIO)
+    def test_when_verbose_and_no_expiry_it_should_return_noerror_on_success_and_print_never(
+        self, stdout
+    ):
         result = _do_token(self.return_obj, "blblurl", verbose=True, obj=eternal_token)
         self.assertEqual(result, ShellExitCode.NoError)
         self.assertIn(eternal_token.token, stdout.getvalue().strip())
         self.assertIn("Never", stdout.getvalue().strip())
 
-    @patch('sys.stderr', new_callable=StringIO)
+    @patch("sys.stderr", new_callable=StringIO)
     def test_when_failing_it_should_return_error_and_print_something(self, stderr):
         def raise_autherror(*args):
             raise AuthError("ghgh", ":fgfgf")
