@@ -104,5 +104,5 @@ See CONTRIBUTING.rst in this repo.
 
 .. rubric:: Footnotes
 
-.. [#ih] Support for implicit heartbeats were added in Argus 2.9.0, API
+.. [#ih] Support for implicit heartbeats was added in Argus 2.9.0, API
    version 2+.
