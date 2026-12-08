@@ -29,7 +29,7 @@ Commit messages
    prevent commits starting with "Do". Pick a verb to start with
    instead, use a dictionary to find a suitable one if necessary.
 5. More information is frequently useful, add it after a full blank line. The
-   body of the message should be max. 80 characters wide, preferrably closer to
+   body of the message should be max. 80 characters wide, preferably closer to
    72. This is where you can put emojis, poems, filenames, humblebrags, issue
    or PR numbers, or urls. It is not necessary to break long urls.
 6. A body, if any, should be consise. Think post-it note, not paper.
