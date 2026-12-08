@@ -24,13 +24,14 @@ Get a new authentication token
 ------------------------------
 
 If your argus server is running version 1.29.0 or newer you can request
-to get a new token (with a new expiration date) via API version 2. The
-token you are using to access the server with must still be valid.
+to get a new token (with a new expiration date) via API version 2.
 
 There are two methods:
 
 Use an existing, still valid token
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The token you are using to access the server with must still be valid.
 
 .. code-block:: console
 
