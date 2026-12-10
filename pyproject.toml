@@ -13,7 +13,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = [
     # aka. pyargus
-    "argus-api-client>0.8",
+    "argus-api-client>=0.9.0",
     # useful for as yet unsupported endpoints
     "httpx",
 ]
@@ -37,11 +37,16 @@ Argus = "https://network.geant.org/argus/"
 argustool = "argustool.__main__:main"
 
 [dependency-groups]
+test = ["coverage"]
 dev = [
     "build",
+    "coverage",
     "ipython",
     "pre-commit",
     "ruff",
+    "tox",
+    "twine",
+    {include-group = "test"},
 ]
 
 [tool.ruff]
